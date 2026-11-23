@@ -212,7 +212,7 @@ def plot_segment(out, label, info, events, R, tol, bank, base_period, metode):
         fontsize=10)
     a = ax[1]
     a.plot(tr, info["nav_roll"], color="tab:purple", lw=1, label="perintah roll (nav_roll)")
-    a.plot(tr, info["roll"], color="0.5", lw=0.8, label="roll")
+    a.plot(tr, info["roll"], color="darkgreen", lw=0.8, label="roll")
     for s in (bank, -bank):
         a.axhline(s, color="0.3", ls="--", lw=1)
     a.plot([], [], color="0.3", ls="--", label="batas bank ±%.0f°" % bank)
@@ -243,7 +243,7 @@ def plot_segment(out, label, info, events, R, tol, bank, base_period, metode):
     for r in (R - tol, R + tol):
         a.plot(r * np.sin(th), r * np.cos(th), color="0.3", ls="--", lw=1)
     a.plot([], [], color="0.3", ls="--", label="toleransi ±%.0f m" % tol)
-    a.plot(info["X"], info["Y"], color="0.55", lw=1, label="jejak fase stabil")
+    a.plot(info["X"], info["Y"], color="darkgreen", lw=1, label="jejak fase stabil")
     for (i0, i1), ev in zip(info["ev_slices"], events):
         col = JENIS_COLOR[ev["jenis"]]
         a.plot(info["X"][i0:i1], info["Y"][i0:i1], color=col, lw=2.6)
