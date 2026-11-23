@@ -79,7 +79,14 @@ def main():
     ap.add_argument("--radius", type=float, required=True)
     ap.add_argument("--tol", type=float, default=10.0)
     ap.add_argument("--bank", type=float, default=45.0)
+    ap.add_argument("--angin", action="append", default=[],
+                    help="LABEL=kecepatan@dari_deg: panah angin memakai perkiraan per segmen, bukan per putaran")
     a = ap.parse_args()
+    angin_seg = {}
+    for x in a.angin:
+        lab, val = x.split("=")
+        v, dari = val.split("@")
+        angin_seg[lab] = (float(v), float(dari))
     os.makedirs(a.out, exist_ok=True)
     rows, arrs = [], []
     for s in a.spec:
@@ -107,13 +114,16 @@ def main():
         ax.plot(x["X"], x["Y"], color=warna[d["metode"]], lw=2, label="lintasan (1 putaran)")
         ax.plot(x["X"][0], x["Y"][0], "o", color="k", ms=6, label="awal putaran")
         we, wn = x["wind"]
+        if d["label"] in angin_seg:  # pakai perkiraan angin per segmen (sama dengan gambar orbit/rekap kejadian)
+            v, dari = angin_seg[d["label"]]
+            we, wn = -v * math.sin(math.radians(dari)), -v * math.cos(math.radians(dari))
         wm = math.hypot(we, wn)
-        if wm > 0.2:
-            k = 12 / wm  # panah 24 m, berpusat di pojok kiri atas, menunjuk ke arah angin bertiup
-            ox, oy = -R * 1.15, R * 1.2
-            ax.annotate("", xy=(ox + we * k, oy + wn * k), xytext=(ox - we * k, oy - wn * k),
-                        arrowprops=dict(arrowstyle="->", color="0.3", lw=1.5))
-        ax.text(-R * 1.38, R * 1.0, f"angin {wm:.1f} m/s", fontsize=8, color="0.3")
+        if wm > 0.2:  # gaya sama dengan analyze_kejadian_toleransi.py: panah di pusat, menunjuk ke arah angin bertiup
+            s = 0.55 * R / max(wm, 1.0)
+            ax.annotate("", xy=(we * s * 0.5, wn * s * 0.5), xytext=(-we * s * 0.5, -wn * s * 0.5),
+                        arrowprops=dict(arrowstyle="->", lw=2, color="tab:cyan"))
+            ax.text(0, -0.36 * R, "angin %.1f m/s dari %.0f°" % (wm, (math.degrees(math.atan2(we, wn)) + 180) % 360),
+                    ha="center", color="tab:cyan", fontsize=9)
         per = (f"NAVL1_PERIOD = {d['period_dasar_s']:.0f} s" if d["metode"] == "L1 tetap" else
                f"NAVL1_PERIOD dasar {d['period_dasar_s']:.0f} s, fuzzy {d['period_min_s']:.1f}–{d['period_maks_s']:.1f} s")
         ax.set_title(f"{d['metode']} ({d['label']}), tanpa gangguan\n{per}\n"
@@ -128,7 +138,7 @@ def main():
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7.5, loc="lower right")
     fig.tight_layout()
-    fig.savefig(os.path.join(a.out, "01_orbit_putaran_bebas.png"), dpi=150)
+    fig.savefig(os.path.join(a.out, "01_orbit_putaran_bebas.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True)

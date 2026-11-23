@@ -48,7 +48,11 @@ python3 analyze_kejadian_toleransi.py \
 
 # Pembanding tanpa gangguan: satu putaran fase stabil penuh sebelum pulsa pertama.
 # Batas putaran (t_boot) dari loiter_turn_index seluruh loiter segmen itu.
+# Panah angin = perkiraan per segmen (rekap_per_penerbangan.csv kejadian_toleransi_R80, sama dengan gambar orbit),
+# karena fit dari satu putaran 25-35 s kurang andal.
 python3 $O/skrip/banding_putaran_bebas.py -o $O/pembanding_tanpa_gangguan_R80 --radius 80 \
+  --angin "L1-AUTO3-put1=2.3@61" --angin "L1-AUTO3-put2=2.3@61" \
+  --angin "FZ-AUTO1-put1=1.7@254" --angin "FZ-AUTO3-put1=1.2@249" \
   "L1-AUTO3-put1|$L1|1046.2|1080.4|utama" "FZ-AUTO1-put1|$FZ|252.8|278.9|utama" \
   "L1-AUTO3-put2|$L1|1080.4|1113.6|tambahan" "FZ-AUTO3-put1|$FZ|519.5|543.4|tambahan"
 
