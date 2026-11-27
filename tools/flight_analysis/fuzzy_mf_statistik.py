@@ -8,6 +8,7 @@ Keluaran (di folder fuzzy_mf_2026-10-26/):
   06_mf_error_beranotasi.png            MF |e| dengan asal tiap breakpoint
   07_mf_perubahan_error_beranotasi.png  MF Δe dengan asal tiap breakpoint
   08_mf_output_beranotasi.png           MF ΔT periode L1
+  06_mf_error.png, 07_mf_perubahan_error.png, 08_mf_output.png  versi polos (titik patah hanya nilai)
 
     python fuzzy_mf_statistik.py
 
@@ -139,6 +140,16 @@ def main():
     mf("08_mf_output_beranotasi.png", O, (-2 * DT, 2 * DT), "ΔT periode L1 [s]   (periode = NAVL1_PERIOD + ΔT)",
        "Fungsi keanggotaan ΔT — Turun = lebih tegas, Naik = lebih halus", None,
        [(-DT, f"−{DT:g} s\nperiode 12 s"), (0, "0 s\nperiode 14 s"), (DT, f"+{DT:g} s\nperiode 16 s")])
+
+    # ---- versi polos (draft skripsi, revisi penguji 27 Nov): titik patah hanya diberi nilai ----
+    k = lambda v: f"{v:g}".replace(".", ",")
+    mf("06_mf_error.png", E, (0, 2 * EB), "|e| cross-track error [m]",
+       "Fungsi keanggotaan |e|", all_e, [(EK, f"{k(EK)} m"), (ES, f"{k(ES)} m"), (EB, f"{k(EB)} m")])
+    mf("07_mf_perubahan_error.png", D, (-2 * DB, 2 * DB),
+       "Δe = d|e|/dt [m/s]   (− mendekati lintasan, + menjauhi)", "Fungsi keanggotaan Δe", lo_d[inside],
+       [(-DB, f"−{k(DB)}"), (-D0, f"−{k(D0)}"), (D0, f"+{k(D0)}"), (DB, f"+{k(DB)}")])
+    mf("08_mf_output.png", O, (-2 * DT, 2 * DT), "ΔT period L1 [s]   (period = NAVL1_PERIOD + ΔT)",
+       "Fungsi keanggotaan ΔT", None, [(-DT, f"−{k(DT)} s"), (0, "0 s"), (DT, f"+{k(DT)} s")])
 
     print(f"\ntabel & gambar -> {OUT}")
 
