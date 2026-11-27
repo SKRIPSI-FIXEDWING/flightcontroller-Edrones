@@ -1,0 +1,11 @@
+radius,besaran,n_l1,mean_l1,sd_l1,n_fuzzy,mean_fuzzy,sd_fuzzy,t_welch,p
+R100,puncak overshoot [m],7,19.4057,7.1681,14,14.2879,3.4598,1.7878,0.1145
+R100,pemulihan overshoot [s],7,4.1,1.6703,14,2.1286,1.3017,2.7349,0.0214
+R100,|galat| rata-rata per segmen [m],4,6.9276,1.2366,5,4.8543,1.0402,2.6796,0.037
+R100,RMS galat per segmen [m],4,8.6153,1.9567,5,6.152,1.1997,2.2076,0.0811
+R100,SD galat per segmen [m],4,8.3854,2.0072,5,5.7714,1.2704,2.2666,0.0743
+R80,puncak overshoot [m],28,14.4504,2.0969,17,20.8306,5.0358,-4.9689,0.0001
+R80,pemulihan overshoot [s],28,2.4786,0.7233,17,4.6647,1.6688,-5.1173,0.0001
+R80,|galat| rata-rata per segmen [m],5,5.9965,0.7627,5,7.8262,0.7935,-3.7172,0.0059
+R80,RMS galat per segmen [m],5,7.8019,0.8024,5,10.0436,1.1123,-3.6548,0.0076
+R80,SD galat per segmen [m],5,5.5884,0.463,5,8.1698,0.9958,-5.2558,0.0023

@@ -1,0 +1,17 @@
+kelompok,besaran,n,mean,sd,median,min,maks,shapiro_p
+R100 L1 tetap,puncak_overshoot_m,7,19.406,7.168,17.06,11.95,30.6,0.406
+R100 L1 tetap,pemulihan_overshoot_s,7,4.1,1.67,4.2,2.2,6.0,0.153
+R100 L1 tetap,puncak_abs_semua_kejadian_m,11,16.684,6.773,14.01,10.1,30.6,0.026
+R100 L1 tetap,durasi_semua_kejadian_s,11,3.364,1.747,2.8,1.2,6.0,0.198
+R100 L1 + fuzzy,puncak_overshoot_m,14,14.288,3.46,12.945,10.02,20.15,0.166
+R100 L1 + fuzzy,pemulihan_overshoot_s,14,2.129,1.302,1.8,0.2,4.3,0.448
+R100 L1 + fuzzy,puncak_abs_semua_kejadian_m,16,13.98,3.335,12.695,10.02,20.15,0.06
+R100 L1 + fuzzy,durasi_semua_kejadian_s,16,2.256,1.308,2.05,0.2,4.3,0.441
+R80 L1 tetap,puncak_overshoot_m,28,14.45,2.097,14.185,11.02,19.43,0.488
+R80 L1 tetap,pemulihan_overshoot_s,28,2.479,0.723,2.45,1.2,3.9,0.679
+R80 L1 tetap,puncak_abs_semua_kejadian_m,28,14.45,2.097,14.185,11.02,19.43,0.488
+R80 L1 tetap,durasi_semua_kejadian_s,28,2.479,0.723,2.45,1.2,3.9,0.679
+R80 L1 + fuzzy,puncak_overshoot_m,17,20.831,5.036,22.31,12.75,30.72,0.448
+R80 L1 + fuzzy,pemulihan_overshoot_s,17,4.665,1.669,5.2,1.9,7.3,0.104
+R80 L1 + fuzzy,puncak_abs_semua_kejadian_m,18,20.307,5.366,21.68,11.41,30.72,0.468
+R80 L1 + fuzzy,durasi_semua_kejadian_s,18,4.567,1.672,5.2,1.9,7.3,0.115
