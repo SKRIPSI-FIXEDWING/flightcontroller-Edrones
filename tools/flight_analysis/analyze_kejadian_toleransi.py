@@ -40,6 +40,8 @@ Keluaran (folder -o):
   rekap_per_penerbangan.csv         satu baris per segmen: jumlah overshoot/undershoot, puncak, durasi,
                                     berapa yang terkait pulsa / roll jenuh / searah angin
   rekap_kejadian.md                 tabel yang sama dalam markdown (bahan Bab 5)
+  galat_sampel.csv                  galat fase stabil per segmen dicuplik 10 Hz (bahan rekap_rata_rata.py);
+                                    dengan --sampel-saja hanya berkas ini yang ditulis
   <LABEL>_galat_waktu.png           galat vs waktu (setpoint merah, +/-tol putus-putus, kejadian diarsir
                                     dan dinomori, pulsa), nav_roll vs batas, period dan GS
   <LABEL>_orbit.png                 jejak orbit fase stabil: segmen kejadian diwarnai jenisnya, nomor di puncak,
@@ -298,10 +300,13 @@ def main():
     ap.add_argument("--bank", type=float, default=45.0, help="LOIT_BANK_DEG [deg] untuk deteksi roll jenuh")
     ap.add_argument("--gabung", type=float, default=1.0, help="gabungkan kejadian yang berjarak < s [s]")
     ap.add_argument("--min-stabil", type=float, default=10.0, help="abaikan segmen dengan fase stabil < s [s]")
+    ap.add_argument("--sampel-saja", action="store_true",
+                    help="hanya tulis galat_sampel.csv (galat fase stabil 10 Hz per segmen, bahan rekap_rata_rata.py); "
+                         "tanpa gambar dan tanpa keluaran kejadian")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
-    all_ev, rekap = [], []
+    all_ev, rekap, sampel = [], [], []
     for spec in args.spec:
         p = spec.split("|")
         label, path, R = p[0], p[1], float(p[2])
@@ -354,6 +359,14 @@ def main():
             events, info = analyse_segment(sl, c, t, st, idx, R, args.tol, args.bank, args.gabung, base, center, pulses)
             for ev in events:
                 ev["metode"] = metode
+            # Galat fase stabil dicuplik ulang ke 10 Hz (log SD ~50 Hz, log dari tlog 10 Hz) supaya setiap
+            # penerbangan berbobot sama per detik saat dihitung rata-rata dan distribusinya.
+            tg = np.arange(info["ts"][0], info["ts"][-1], 0.1)
+            for tt, ee in zip(tg, np.interp(tg, info["ts"], info["e"])):
+                sampel.append(dict(segmen=sl, metode=metode, R_m=R, t_s=round(float(tt), 1), galat_m=round(float(ee), 2)))
+            if args.sampel_saja:
+                print("%-6s %-11s stabil %3.0f s  %d sampel" % (sl, metode, tg[-1] - tg[0], len(tg)))
+                continue
             plot_segment(args.out, sl, info, events, R, args.tol, args.bank, base, metode)
             all_ev += events
             ts = info["ts"]
@@ -381,6 +394,9 @@ def main():
             print("%-6s %-11s stabil %3.0f s  %d kejadian (%d over, %d under)" % (
                 sl, metode, ts[-1] - ts[0], len(events), len(ov), len(un)))
 
+    write_csv(os.path.join(args.out, "galat_sampel.csv"), sampel)
+    if args.sampel_saja:
+        return
     ev_fields = ["segmen", "metode", "no", "jenis", "arah", "t_mulai_s", "t_selesai_s", "durasi_s", "berakhir_di_luar",
                  "puncak_m", "t_puncak_s", "awal_stabil", "sudut_dari_pusat_deg", "sisi_orbit", "gs_puncak_mps",
                  "gs_maks_mps", "arah_terbang", "nav_roll_puncak_deg", "roll_puncak_deg", "roll_jenuh_saat_puncak",

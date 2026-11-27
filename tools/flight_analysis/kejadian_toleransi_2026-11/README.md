@@ -42,3 +42,10 @@ gangguan per metode, ada di `../flight_2026-11-17/kejadian_toleransi_R80/` (dibu
   bercampur dengan respons pulsa sebelumnya.
 - Definisi overshoot/undershoot di sini berdasarkan **arah galat terhadap orbit** (luar/dalam), bukan terhadap arah
   gangguan. Definisi ini harus sama dengan yang dipakai di Bab 3 (komentar pembimbing no. 33).
+
+## Versi rata-rata (permintaan penguji)
+
+`galat_sampel.csv` (galat fase stabil 10 Hz per segmen) ditulis oleh `analyze_kejadian_toleransi.py` dan dipakai
+`rekap_rata_rata.py` untuk mean ± SD, uji t Welch, dan gambar distribusi normal (folder `rata_rata_2026-11`).
+Untuk hanya membuat berkas sampel tanpa menimpa gambar/kejadian: tambahkan `--sampel-saja` pada perintah di
+`buat_ulang.sh` (dan `flight_2026-11-17/buat_ulang.sh`).
