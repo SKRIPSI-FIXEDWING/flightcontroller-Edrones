@@ -54,7 +54,7 @@ struct FlightLogSnapshot {
     float nav_roll_deg = 0.0f, nav_pitch_deg = 0.0f;
 
     // Fuzzy Sugeno periode L1 (fc::FuzzySugenoL1)
-    bool fuzzy_on = false;  // 1 = periode L1 siklus ini dari fuzzy
+    uint8_t fuzzy_on = 0;   // metode periode L1 siklus ini: 0 = L1 tetap, 1 = Sugeno, 2 = Mamdani
     float fuzzy_z = 0.0f;   // keluaran ternormalisasi z (-1..1), 0 bila fuzzy mati
 
     // Actuators (servo PWM read back from fc::Actuator)
@@ -83,7 +83,7 @@ struct FlightEvent {
 };
 
 /**
- * Flight-data log content (docs/flight-log-csv.md): CSV rows, "#EVENT" rows,
+ * Flight-data log content (docs/komunikasi/flight-log-csv.md): CSV rows, "#EVENT" rows,
  * the file header, and the parameter/mission snapshot at every ARM. Output
  * goes through fc::SdLogger, which never blocks.
  *

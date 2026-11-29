@@ -31,7 +31,7 @@ struct AhrsData {
 
     /**
      * Navigation position: raw GNSS lat/lng + barometer altitude, matching
-     * the legacy AHRS::get_position() behavior — see docs/ahrs.md for why
+     * the legacy AHRS::get_position() behavior — see docs/estimasi/ahrs.md for why
      * this is GPS-direct rather than a filtered/EKF position.
      */
     Locations position{};
@@ -53,7 +53,7 @@ struct AhrsData {
  * AHRS::get_position() called the EKF getter and then unconditionally
  * overwrote the result with raw GPS before returning, and the EKF's
  * get_vel_ned() had no caller anywhere in the codebase. That EKF is
- * intentionally not ported; see docs/ahrs.md.
+ * intentionally not ported; see docs/estimasi/ahrs.md.
  *
  * Scheduling stays outside this class: call update() once per control loop
  * with the latest sensor snapshots, then distribute data() to

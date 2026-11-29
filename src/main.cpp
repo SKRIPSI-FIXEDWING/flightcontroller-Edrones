@@ -2,14 +2,14 @@
 //
 // This wires together every module ported across Phases 1-7 into one
 // FreeRTOS-scheduled firmware. See docs/*.md for the per-module migration
-// notes and docs/main-integration.md for this file's specific wiring
+// notes and docs/sistem/main-integration.md for this file's specific wiring
 // decisions (task layout, GNSS backend choice, config-dependent object
 // lazy-construction order).
 //
 // GNSS backend: selected by FC_GNSS_BACKEND_HERE4 in FC_Config.h --
 // Here4GnssReceiver (DroneCAN over CAN3) when 1, GnssNmea (Radiolink SE100)
 // when 0. GnssUbx (M10) is implemented but not wired here. See
-// docs/gnss-here4-dronecan.md.
+// docs/sensor/gnss-here4-dronecan.md.
 
 #include <Arduino.h>
 #include <EEPROM.h>
@@ -114,13 +114,13 @@ fc::DataLogger g_usbLogger(Serial);
 // Option 2 altitude estimator (baro+accel complementary filter), run in
 // parallel with fc::Barometer's onboard Kalman filter (Option 1) purely for
 // bench/flight comparison -- NOT wired into TECS/Navigation. See
-// docs/altitude-complementary-filter.md.
+// docs/estimasi/altitude-complementary-filter.md.
 fc::AltitudeComplementaryFilter g_altComplementary;
 
 #if FC_ALTITUDE_FUSION_ENABLE
 // Disturbance-robust altitude (baro + accel + GPS), published into
 // fc::Barometer so TECS/Navigation/MAVLink all consume it. See
-// FC_Config.h and docs/altitude-fusion.md.
+// FC_Config.h and docs/estimasi/altitude-fusion.md.
 fc::AltitudeFusion g_altFusion;
 #endif
 
@@ -130,7 +130,7 @@ fc::AltitudeFusion g_altFusion;
 // entirely (not just idle) when FC_ATTITUDE_ESTIMATOR_MAHONY_ENABLE=0 --
 // see FC_Config.h. Drives AttitudeController too if
 // FC_ATTITUDE_CONTROL_SOURCE_MAHONY is additionally set -- see
-// VehicleContext::controlImu() and docs/attitude-mahony-filter.md.
+// VehicleContext::controlImu() and docs/estimasi/attitude-mahony-filter.md.
 fc::AttitudeMahonyFilter g_attitudeMahony;
 #endif
 
@@ -139,7 +139,7 @@ fc::AttitudeMahonyFilter g_attitudeMahony;
 // tunable fields from Params-owned config structs, and Navigation/
 // AttitudeController both need the SAME airspeed envelope Tecs uses. All
 // five are constructed in setup(), AFTER params.load() has populated the
-// config structs below -- see docs/main-integration.md for why plain
+// config structs below -- see docs/sistem/main-integration.md for why plain
 // global objects don't work here (C++ static-init order would construct
 // them with un-loaded defaults, before setup() ever runs).
 // ----------------------------------------------------------------------
@@ -267,7 +267,7 @@ void taskImu(void*)
             // roll_deg/pitch_deg/yaw_deg). Logged/telemetered for
             // comparison either way; drives AttitudeController too if
             // FC_ATTITUDE_CONTROL_SOURCE_MAHONY is set (see
-            // VehicleContext::controlImu()). See docs/attitude-mahony-filter.md
+            // VehicleContext::controlImu()). See docs/estimasi/attitude-mahony-filter.md
             // and FC_Config.h.
             const uint32_t now_us = micros();
             float dt_s = (now_us - last_update_us) * 1.0e-6f;
@@ -292,6 +292,11 @@ void taskBaro(void*)
 {
     for (;;) {
         g_baro.update();
+        bool recal_ok = false;
+        if (g_baro.takeGroundRecalibrationResult(recal_ok)) {
+            reportStatus(recal_ok ? MAV_SEVERITY_INFO : MAV_SEVERITY_ERROR,
+                         recal_ok ? "BARO CAL: ground pressure re-zeroed" : "BARO CAL: sensor read failed");
+        }
         vTaskDelay(pdMS_TO_TICKS(kBaroPeriodMs));
     }
 }
@@ -336,7 +341,7 @@ void taskSdWriter(void*)
 // PuTTY-readable CSV twin of taskSdLog, over USB Serial instead of the SD
 // card -- full raw IMU sample (not just roll/pitch/yaw) for axis-
 // convention/interference diagnosis without pulling the SD card. See
-// docs/data-logger-usb.md and docs/imu-bno055.md.
+// docs/komunikasi/data-logger-usb.md and docs/sensor/imu-bno055.md.
 void taskUsbLog(void*)
 {
     for (;;) {
@@ -441,7 +446,7 @@ void taskControl(void*)
         // AhrsData::acceleration_body_frame_mss, whose gravity compensation
         // has the wrong sign for this sensor (constant ~-19.6 m/s^2 bias)
         // and whose Euler-based rotation makes the error depend on
-        // orientation. See docs/altitude-complementary-filter.md.
+        // orientation. See docs/estimasi/altitude-complementary-filter.md.
         const fc::ImuData imu_for_altitude = g_imu.data();
         const float accel_up_mss = fc::verticalAccelUpMss(
             imu_for_altitude.linear_acceleration_mss.x, imu_for_altitude.linear_acceleration_mss.y,
@@ -540,7 +545,7 @@ void taskMavlink(void*)
         // 10 Hz, matching MavlinkConfig::attitude_interval_ms's default so
         // the two are comparable at a glance in Mission Planner's Status
         // tab (Option 2 vs the ATTITUDE message's Option 1). See
-        // docs/attitude-mahony-filter.md.
+        // docs/estimasi/attitude-mahony-filter.md.
 #if FC_ATTITUDE_ESTIMATOR_MAHONY_ENABLE
         if (now_ms - last_mahony_ms >= 100) {
             last_mahony_ms = now_ms;
@@ -629,7 +634,7 @@ void setup()
 
     // Keep Navigation/AttitudeController's airspeed envelope consistent
     // with the authoritative TecsConfig values Params just loaded -- see
-    // docs/params.md for why these aren't registered as params twice.
+    // docs/sistem/params.md for why these aren't registered as params twice.
     g_navigationConfig.airspeed_min_mps = g_tecsConfig.min_airspeed_mps;
     g_navigationConfig.airspeed_cruise_mps = g_tecsConfig.cruise_airspeed_mps;
     g_navigationConfig.nav_roll_sign = (FC_NAV_ROLL_SIGN < 0) ? -1.0f : 1.0f;
@@ -686,7 +691,7 @@ void setup()
     } else {
         // Restore last session's accel/mag/gyro offsets, if any -- BNO055
         // has no non-volatile calibration storage of its own and otherwise
-        // re-converges from scratch every boot (see docs/imu-bno055.md).
+        // re-converges from scratch every boot (see docs/sensor/imu-bno055.md).
         if (FC_IMU_RESTORE_CALIBRATION_ENABLE) {
             fc::ImuCalibrationOffsets saved_imu_calibration{};
             if (fc::ImuCalibrationStorage::load(saved_imu_calibration) ==
@@ -703,7 +708,7 @@ void setup()
         // Confirms what's actually configured on the chip (FC_Config.h's
         // FC_BNO055_AXIS_MAP_CONFIG/SIGN_X/Y/Z), so a captured log is
         // self-describing when comparing axis-convention behavior across
-        // firmware builds -- see docs/imu-bno055.md.
+        // firmware builds -- see docs/sensor/imu-bno055.md.
         char axis_line[96];
         snprintf(axis_line, sizeof(axis_line),
                  "[IMU] BNO055 axis_map=0x%02X sign_x=%u sign_y=%u sign_z=%u",
@@ -717,7 +722,7 @@ void setup()
         reportStatus(MAV_SEVERITY_ERROR, "[SETUP] Barometer init failed -- check wiring/I2C address");
     } else {
         // One-time PROM dump for diagnosing MS5611-vs-MS5607 chip identity,
-        // see docs/barometer-ms5611.md.
+        // see docs/sensor/barometer-ms5611.md.
         const fc::BarometerPromDump prom = g_baro.promDump();
         char prom_line[96];
         snprintf(prom_line, sizeof(prom_line), "[SETUP] Baro PROM: C1=%u C2=%u C3=%u C4=%u C5=%u C6=%u",
@@ -735,7 +740,7 @@ void setup()
     // So a missing/slow card can't delay boot or anything after it. Mount
     // result arrives as a "[SD] ..." status message ~1 s after the
     // scheduler starts (GCS Messages tab, or PuTTY with
-    // FC_DEBUG_SERIAL_ENABLE=1). See docs/sd-logger-mtp.md. ---
+    // FC_DEBUG_SERIAL_ENABLE=1). See docs/komunikasi/sd-logger-mtp.md. ---
 #if FC_SD_LOG_ENABLE
     if (!g_sdLogger.init()) {
         reportStatus(MAV_SEVERITY_ERROR, "[SETUP] SD logger buffer alloc failed");
@@ -746,7 +751,7 @@ void setup()
 #endif
 
     // Pre-flight safety interlock: blocks until disarmed and a signal is
-    // present. See docs/radio.md.
+    // present. See docs/komunikasi/radio.md.
     g_radio.begin();
 
     // --- FreeRTOS tasks. Priorities match legacy main.cpp's relative

@@ -79,7 +79,7 @@ struct VehicleContext {
      * estimators consume the same raw gyro, so there's nothing to swap
      * there. Navigation/TECS/Ahrs call sites intentionally keep using
      * imu.data() directly, NOT this -- only the attitude-control feedback
-     * loop itself is switchable. See docs/attitude-mahony-filter.md and
+     * loop itself is switchable. See docs/estimasi/attitude-mahony-filter.md and
      * FC_Config.h's FC_ATTITUDE_CONTROL_SOURCE_MAHONY comment.
      */
     ImuData controlImu() const

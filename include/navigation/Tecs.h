@@ -68,7 +68,7 @@ struct TecsConfig {
  * injected sensor snapshots instead of file-scope globals. The control
  * algorithm — including the legacy code's bespoke NaN/Inf self-healing
  * guards and the "CRITICAL FIX" adaptive height-demand time constant — is
- * unchanged; only two unit-scale bugs are fixed (see docs/tecs.md): the NaN/
+ * unchanged; only two unit-scale bugs are fixed (see docs/kendali/tecs.md): the NaN/
  * Inf pitch-demand fallback assigned `imu.pitch` (degrees) directly into
  * `_pitch_dem`, a field documented and used everywhere else as radians.
  *
@@ -95,7 +95,7 @@ public:
     int32_t throttleDemand() const;
     /** Pitch demand in degrees (legacy's "get_pitch_demand()" comment said
      * centidegrees, but its formula (rad * 180/pi) and every consumer
-     * treated the result as plain degrees — see docs/tecs.md). */
+     * treated the result as plain degrees — see docs/kendali/tecs.md). */
     float pitchDemandDeg() const;
     float velocityXDot() const;
     float targetAirspeedMps(float eas2tas) const;

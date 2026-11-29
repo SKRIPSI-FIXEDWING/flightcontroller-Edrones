@@ -7,10 +7,10 @@
 namespace fc {
 
 struct AttitudeControllerConfig {
-    // Defaults computed by tools/lqr_gain_design/lqr_gain_design.py (cruise
+    // Defaults computed by ../SKRIPSI/06_DESAIN_KENDALI/lqr_gain_design.py (cruise
     // trim @ 18 m/s, 200 Hz zero-order-hold discretization, Bryson's-rule
     // Q/R against the assumed stability/control derivatives) — see
-    // docs/attitude-lqr.md. Field order: {mode, k_primary, k_rate,
+    // docs/kendali/attitude-lqr.md. Field order: {mode, k_primary, k_rate,
     // k_integral, integral_limit, output_limit_deg}. Re-run the script and
     // update these if the airframe's mass/derivatives/limits change; these
     // are NOT flight-validated, only pole/damping-checked in the script
@@ -31,7 +31,7 @@ struct AttitudeControllerConfig {
     // roll/pitch k_primary/k_rate/k_integral updated 2026-09-11: new
     // offline LQR gain-design simulation result (trim_airspeed_mps also
     // dropped 18.0 -> 15.0 alongside this -- see below), replacing the
-    // original tools/lqr_gain_design.py run referenced in the comment
+    // original ../SKRIPSI/06_DESAIN_KENDALI/lqr_gain_design.py run referenced in the comment
     // above. output_limit_deg (35.156) UNCHANGED -- still legacy
     // FW_control.h's +-400 raw-unit servo clamp equivalent, not touched by
     // this re-tune. yaw left at its prior gain/limit -- YAW_CORR_EN stays
@@ -42,7 +42,7 @@ struct AttitudeControllerConfig {
 
     // Speed scaler: (trim_airspeed_mps / measured_airspeed_mps)^2, clamped to
     // [scaler_min, scaler_max], multiplies each axis's raw LQR output before
-    // the final output_limit_deg clamp. See docs/attitude-lqr.md for why a
+    // the final output_limit_deg clamp. See docs/kendali/attitude-lqr.md for why a
     // single fixed K plus this post-multiplier is used instead of a
     // gain-scheduled K.
     // 15.0 (2026-09-11, was 18.0): trim airspeed used by the 2026-09-11 LQR
@@ -92,9 +92,9 @@ struct AttitudeControllerConfig {
     // was confusing ground-test diagnosis of an unrelated issue. Flip back
     // to 1.0 (either here or via SPD_SCALE_EN=1 in Mission Planner, no
     // reflash needed) before flight -- the controller was gain-tuned WITH
-    // this scaler active (see docs/attitude-lqr.md), flying with it
+    // this scaler active (see docs/kendali/attitude-lqr.md), flying with it
     // permanently forced to 1.0x skips the compensation the 14-22 m/s
-    // envelope validation in tools/lqr_gain_design.py relies on.
+    // envelope validation in ../SKRIPSI/06_DESAIN_KENDALI/lqr_gain_design.py relies on.
     float speed_scaler_enabled = 0.0f;
 
     // Parameter FBWA Khageswara (P/PD legacy, bukan LQR). Dipakai HANYA oleh

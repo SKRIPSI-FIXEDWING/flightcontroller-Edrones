@@ -13,7 +13,7 @@ namespace fc {
 namespace {
 
 // Column names, in the exact order writeRow() prints them. Keep both in sync
-// (docs/flight-log-csv.md lists every column).
+// (docs/komunikasi/flight-log-csv.md lists every column).
 constexpr const char* kColumns =
     "time_boot_ms,gps_seq,gps_new,mode,armed,lat_e7,lon_e7,gps_alt_m,gps_fix,gps_sats,gps_hdop,"
     "gps_age_ms,gs_mps,course_deg,airspeed_mps,alt_fused_m,alt_baro_m,"
@@ -166,7 +166,7 @@ void FlightLog::capture(VehicleContext& ctx, float raw_dt_s)
         s.nav_roll_deg = mission.nav_roll_deg;
         s.nav_pitch_deg = mission.nav_pitch_deg;
     }
-    s.fuzzy_on = ctx.fuzzy.active();
+    s.fuzzy_on = static_cast<uint8_t>(ctx.fuzzy.method());
     s.fuzzy_z = ctx.fuzzy.last().z;
 
     // --- actuators ---
@@ -326,7 +326,7 @@ void FlightLog::step(SdLogger& sd, VehicleContext& ctx)
 
 void FlightLog::writeHeader(SdLogger& sd, VehicleContext& ctx, uint32_t now_ms)
 {
-    emit(sd, "# EDRONES_FLIGHT_LOG format=4 (docs/flight-log-csv.md)\r\n");
+    emit(sd, "# EDRONES_FLIGHT_LOG format=4 (docs/komunikasi/flight-log-csv.md)\r\n");
     emit(sd, "# fw_tag=%s build=%s %s\r\n", FC_BUILD_TAG, __DATE__, __TIME__);
     emit(sd, "# file=%s boot_ms=%lu log_period_ms=%lu\r\n", sd.fileName(),
          static_cast<unsigned long>(now_ms), static_cast<unsigned long>(kSdLogPeriodMs));
@@ -336,8 +336,9 @@ void FlightLog::writeHeader(SdLogger& sd, VehicleContext& ctx, uint32_t now_ms)
     emit(sd, "# cte_m: + = aircraft LEFT of the line wp_prev->wp_next (looking along it), "
              "- = RIGHT. xtrack_vel_mps = d(cte)/dt from GPS velocity (same sign)\r\n");
     emit(sd, "# de_mps = d|cte|/dt = sign(cte) * xtrack_vel_mps (unfiltered)\r\n");
-    emit(sd, "# fuzzy_on = 1 when the L1 period comes from fc::FuzzySugenoL1 (param FUZZY_ENABLE=1 in AUTO); "
-             "fuzzy_z = its normalised output z (-1..1), period = 15 + 4*z (docs/fuzzy-sugeno-l1.md)\r\n");
+    emit(sd, "# fuzzy_on = method of this cycle's L1 period: 0 = fixed NAVL1_PERIOD, 1 = fuzzy Sugeno, "
+             "2 = fuzzy Mamdani (param FUZZY_ENABLE, applied live in AUTO); "
+             "fuzzy_z = its normalised output z (-1..1), period = 15 + 4*z (docs/navigasi/fuzzy-sugeno-l1.md)\r\n");
     emit(sd, "# l1_period_s = L1 period actually used by that cycle's guidance update. "
              "leg_from_wp: 1 = line starts at wp_prev, 0 = starts at the aircraft (first leg)\r\n");
     emit(sd, "# wp_prev/wp_next = -1 and nav columns = 0 unless AUTO/GUIDED. "
@@ -540,7 +541,7 @@ void FlightLog::writeRow(SdLogger& sd, const FlightLogSnapshot& s)
         static_cast<double>(s.xtrack_vel_mps), static_cast<double>(s.de_mps),
         static_cast<double>(s.l1_period_s), static_cast<double>(s.l1_dist_m),
         static_cast<double>(s.nav_roll_deg), static_cast<double>(s.nav_pitch_deg),
-        s.fuzzy_on ? 1U : 0U, static_cast<double>(s.fuzzy_z),
+        static_cast<unsigned>(s.fuzzy_on), static_cast<double>(s.fuzzy_z),
         static_cast<unsigned>(s.ail_cmd_us), static_cast<unsigned>(s.ail_out_us),
         static_cast<unsigned>(s.ele_out_us), static_cast<unsigned>(s.thr_out_us),
         static_cast<unsigned>(s.rud_out_us), s.dist_on ? 1U : 0U, static_cast<int>(s.dist_us),

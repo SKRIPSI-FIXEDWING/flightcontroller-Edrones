@@ -24,15 +24,15 @@ struct DisturbanceScriptInput {
  * on the route, so both methods receive identical disturbances.
  *
  * The table depends on the scenario (found from the mission size) and on the
- * flight number DIST_FLT (1..5). See docs/disturbance-injection.md.
+ * flight number DIST_FLT (1..5). See docs/eksperimen/disturbance-injection.md.
  *
- *  - Straight event: fires when the aircraft is on the event's leg, has flown
- *    at least pos_m along it, and has been calm (|e| <= kDistCalmBandM for
- *    kDistCalmHoldMs). If the calm condition is not met before end_m, or the
- *    leg is left, the event is SKIPPED (never chased).
- *  - Turn event: fires the moment the waypoint is claimed (leg change), only
- *    if the aircraft was calm on the previous leg. Amplitude sign is relative
- *    to the turn: + = roll toward the turn ("searah"), - = away from it.
+ *  - Straight event: fires when the aircraft is on the event's leg and has
+ *    flown at least pos_m along it (no calm requirement since 2026-11-17).
+ *    If the slot is already past (beyond end_m, or the leg is left) the event
+ *    is SKIPPED (never chased). Amplitude sign is absolute (+ = roll right).
+ *  - Turn event: fires the moment the waypoint is claimed (leg change), with
+ *    no calm requirement (since 2026-11-16). Only |amplitude| is used and the
+ *    roll is ALWAYS away from the turn.
  *  - A running pulse is cut when |e| exceeds the abort limit.
  *
  * Pure logic; the caller (DisturbanceInjector) enforces mode/armed/RC/param.
@@ -52,7 +52,7 @@ public:
     uint16_t fireCount() const { return fire_count_; }
     uint16_t skipCount() const { return skip_count_; }
     uint8_t lastSkipId() const { return last_skip_id_; }
-    /** 1 = not calm, 2 = slot passed, 3 = aborted (|e| too large), 4 = no leg change seen, 5 = turn sign unknown. */
+    /** 1 = (unused, calm rule removed), 2 = slot passed, 3 = aborted (|e| too large), 4 = no leg change seen, 5 = turn sign unknown. */
     uint8_t lastSkipReason() const { return last_skip_reason_; }
 
 private:
@@ -70,9 +70,6 @@ private:
 
     int prev_flag_ = -1;
     float turn_angle_last_ = 0.0f;
-    bool calm_run_ = false;
-    uint32_t calm_since_ms_ = 0;
-    bool calm_ok_ = false;
 
     uint8_t last_event_id_ = 0;
     uint16_t fire_count_ = 0;

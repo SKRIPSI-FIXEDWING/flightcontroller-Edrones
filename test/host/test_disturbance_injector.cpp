@@ -1,6 +1,6 @@
 // Host-side unit test for fc::DisturbanceInjector (pure logic, no Arduino).
 // Build + run from the repo root (one line):
-//   g++ -std=c++17 -Iinclude test/host/test_disturbance_injector.cpp src/control/DisturbanceInjector.cpp -o test_dist && ./test_dist
+//   g++ -std=c++17 -Iinclude test/host/test_disturbance_injector.cpp src/control/DisturbanceInjector.cpp src/control/DisturbanceScript.cpp -o test_dist && ./test_dist
 #include <cstdio>
 #include <cstdlib>
 

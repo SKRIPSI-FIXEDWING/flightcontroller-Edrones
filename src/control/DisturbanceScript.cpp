@@ -72,8 +72,6 @@ void DisturbanceScript::reset()
     offset_us_ = 0;
     prev_flag_ = -1;
     turn_angle_last_ = 0.0f;
-    calm_run_ = false;
-    calm_ok_ = false;
     last_event_id_ = 0;
 }
 
@@ -94,17 +92,6 @@ void DisturbanceScript::skip(uint8_t reason)
 
 int16_t DisturbanceScript::update(const DisturbanceScriptInput& in, int flight, uint32_t duration_ms)
 {
-    // Calm tracking: |e| inside the band continuously for kDistCalmHoldMs.
-    const bool in_band = fabsf(in.cte_m) <= kDistCalmBandM;
-    if (!in_band) {
-        calm_run_ = false;
-    } else if (!calm_run_) {
-        calm_run_ = true;
-        calm_since_ms_ = in.now_ms;
-    }
-    const bool calm_before = calm_ok_;  // state at the previous sample (before any leg change)
-    calm_ok_ = calm_run_ && (in.now_ms - calm_since_ms_ >= kDistCalmHoldMs);
-
     const bool flag_changed = in.flag_wp != prev_flag_;
     const int prev_flag = prev_flag_;
     const float turn_before = turn_angle_last_;
@@ -133,9 +120,11 @@ int16_t DisturbanceScript::update(const DisturbanceScriptInput& in, int flight, 
     bool fire = false;
     int16_t amplitude = kAmp[e.amp];
     if (e.kind == Kind::Straight) {
+        // No calm requirement (removed 17 Nov 2026): fires as soon as the aircraft has flown pos_m
+        // along the leg. Only skipped when the slot is already past (reason 2).
         if (in.flag_wp > e.flag || (in.flag_wp == e.flag && in.along_m > static_cast<float>(e.end_m))) {
-            skip(in.flag_wp == e.flag ? 1 : 2);
-        } else if (in.flag_wp == e.flag && in.along_m >= static_cast<float>(e.pos_m) && calm_ok_) {
+            skip(2);
+        } else if (in.flag_wp == e.flag && in.along_m >= static_cast<float>(e.pos_m)) {
             fire = true;
         }
     } else {
@@ -144,9 +133,9 @@ int16_t DisturbanceScript::update(const DisturbanceScriptInput& in, int flight, 
         } else if (flag_changed && in.flag_wp == e.flag) {
             if (prev_flag != e.flag - 1) {
                 skip(4);
-            } else if (!calm_before) {
-                skip(1);
             } else if (fabsf(turn_before) < 1.0f) {
+                // No calm requirement for turn events (16 Nov 2026): they fire whenever the
+                // WP claim happens, so L1-fixed and L1+fuzzy runs always get the same trigger.
                 skip(5);
             } else {
                 // Always opposite to the turn: right turn (turn_before > 0) -> roll left (-),

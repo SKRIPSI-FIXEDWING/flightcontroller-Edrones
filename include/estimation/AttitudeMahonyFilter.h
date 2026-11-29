@@ -25,7 +25,7 @@ struct AttitudeMahonyConfig {
     // Proportional + integral feedback gains, following Mahony, Hamel &
     // Pflimlin (2008), "Nonlinear Complementary Filters on the Special
     // Orthogonal Group", IEEE Trans. Automatic Control 53(5) -- see
-    // docs/attitude-mahony-filter.md for the full derivation and how these
+    // docs/estimasi/attitude-mahony-filter.md for the full derivation and how these
     // compare to BNO055's on-chip fusion gains (opaque, not user-tunable).
     // kp pulls the gyro-integrated attitude toward the accel/mag reference
     // each step; ki accumulates a bias estimate so gyro bias doesn't drift
@@ -84,14 +84,14 @@ struct AttitudeMahonyConfig {
  * built around. NOT wired into AttitudeController/TECS/Navigation: runs in
  * parallel and is logged alongside the on-chip estimate purely for bench/
  * flight comparison, mirroring fc::AltitudeComplementaryFilter's role for
- * altitude. See docs/attitude-mahony-filter.md.
+ * altitude. See docs/estimasi/attitude-mahony-filter.md.
  *
  * Axis-convention-agnostic by design (like AltitudeComplementaryFilter takes
  * an already sign-corrected accel_up_mss): update()'s gyro/accel/mag inputs
  * are used exactly as given, in whatever body frame the caller passes. The
  * caller is responsible for feeding a frame that's actually comparable to
  * fc::Imu's roll_deg/pitch_deg/yaw_deg -- see the integration note in
- * docs/attitude-mahony-filter.md about why this is NOT assumed correct
+ * docs/estimasi/attitude-mahony-filter.md about why this is NOT assumed correct
  * out of the box for raw magnetometer/accelerometer axes.
  */
 class AttitudeMahonyFilter final {

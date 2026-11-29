@@ -65,7 +65,7 @@ struct FbwaKhageswaraConfig {
     //   +1.0 = apa adanya (perilaku sebelum parameter ini ada)
     //   -1.0 = polaritas legacy (PWM = center - u)
     // Nilai < 0 dibaca -1, selainnya +1 (0 tidak mematikan aileron).
-    // Elevator dan rudder tidak terpengaruh. Lihat docs/attitude-khageswara.md
+    // Elevator dan rudder tidak terpengaruh. Lihat docs/kendali/attitude-khageswara.md
     // untuk prosedur uji bangku penentuan tandanya.
     float aileron_output_sign = 1.0f;
 };

@@ -15,9 +15,9 @@ struct LqrAxisConfig {
     LqrStateMode mode = LqrStateMode::AngleAndRate;
 
     // Gain row of the offline-computed LQR K matrix for this axis (see
-    // tools/lqr_gain_design.py and docs/attitude-lqr.md). Applied to the
+    // ../SKRIPSI/06_DESAIN_KENDALI/lqr_gain_design.py and docs/kendali/attitude-lqr.md). Applied to the
     // *error* against setpoint (servomechanism/type-1 tracking form), not to
-    // the absolute measured state — see docs/attitude-lqr.md for why.
+    // the absolute measured state — see docs/kendali/attitude-lqr.md for why.
     float k_primary = 0.0f;   // gain on (setpoint - measured_primary)
     float k_rate = 0.0f;      // gain on measured_rate (0 for RateOnly axes)
     float k_integral = 0.0f;  // gain on the integral of (setpoint - measured_primary); 0 disables integral action
@@ -36,7 +36,7 @@ struct LqrAxisConfig {
  *
  * State feedback comes directly from fc::Imu (BNO055 already fuses angle and
  * body rate onboard) — no additional state estimator. K gains are FIXED,
- * computed offline (see tools/lqr_gain_design.py); this class does not
+ * computed offline (see ../SKRIPSI/06_DESAIN_KENDALI/lqr_gain_design.py); this class does not
  * adapt them online. Speed-scaling and yaw's coordinated-turn setpoint are
  * AttitudeController's responsibility, not this class's.
  *

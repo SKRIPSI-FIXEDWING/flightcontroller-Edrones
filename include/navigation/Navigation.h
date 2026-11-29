@@ -94,7 +94,7 @@ using WaypointReachedCallback = void (*)(uint16_t seq, void* user_data);
  * L1Controller/Tecs instead of reaching into their globals.
  *
  * Takeoff sequencing (legacy auto_takeoff_mode/auto_takeoff_state) is not
- * ported here yet — see docs/navigation.md; it lands with Mode/Actuator
+ * ported here yet — see docs/navigasi/navigation.md; it lands with Mode/Actuator
  * (Phases 5/6), which it's tightly coupled to.
  */
 class Navigation final {

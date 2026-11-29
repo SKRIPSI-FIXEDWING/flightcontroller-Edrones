@@ -59,7 +59,7 @@ enum class BarometerError : uint8_t {
  * datasheet-mandated compensation formula uses different bit-shift constants
  * for OFF/SENS (MS5607's wider pressure range uses one more/fewer bit of
  * shift). Cheap "GY-63 MS5611" breakout boards are sometimes actually
- * MS5607 -- see docs/barometer-ms5611.md for how this was diagnosed (bench
+ * MS5607 -- see docs/sensor/barometer-ms5611.md for how this was diagnosed (bench
  * pressure reading was a stable ~2x too low with the MS5611 formula).
  */
 enum class BarometerChipVariant : uint8_t {
@@ -129,10 +129,22 @@ public:
      * "Calibrate Baro" / HUD right-click), see Mavlink.cpp. Call this while
      * stationary on the ground, disarmed, immediately before flight -- it
      * corrects the slow ambient-pressure drift documented in
-     * docs/barometer-ms5611.md, which begin()'s one-time boot calibration
+     * docs/sensor/barometer-ms5611.md, which begin()'s one-time boot calibration
      * cannot.
      */
     bool recalibrateGroundPressure();
+
+    /**
+     * Thread-safe way to ask for recalibrateGroundPressure(): only sets a
+     * flag, and update() (the BARO task, the sole owner of the I2C bus and
+     * filter state) performs it. Calling recalibrateGroundPressure() directly
+     * from the Mavlink task raced the BARO task on Wire1 and corrupted
+     * ground_pressure_pa_ (2026-11-17 tlog: baro frozen at 0 afterwards).
+     */
+    void requestGroundRecalibration();
+
+    /** True once after a requested recalibration finished; ok = its outcome. */
+    bool takeGroundRecalibrationResult(bool& ok);
 
     /** Read, compensate, filter, and publish one complete sample. */
     bool update();
@@ -205,6 +217,9 @@ private:
     float fused_climb_mps_ = 0.0f;
     bool fused_active_ = false;
     uint32_t ground_calibration_count_ = 0;
+    volatile bool recal_requested_ = false;
+    volatile bool recal_done_ = false;
+    volatile bool recal_ok_ = false;
     BarometerError last_error_ = BarometerError::NotInitialized;
     uint32_t consecutive_read_failures_ = 0;
     bool initialized_ = false;

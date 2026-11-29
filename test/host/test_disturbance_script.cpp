@@ -118,19 +118,29 @@ int main()
         CHECK(s.skipCount() == 1);  // documents the script's behaviour for such a sample;
                                     // the mode must therefore never pass one (along from position)
     }
-    // ---- Not calm (|e| = 12 m all along): straight skipped (reason 1), turn skipped too.
+    // ---- Not calm (|e| = 12 m all along): no calm rule any more, straight and turn both fire.
     {
         DisturbanceScript s;
         uint32_t now = 1000;
         LegResult l = runLeg(s, 4, 1, 2, 0, 290, 12.0f, now, 46.6f);
-        CHECK(l.first_fire_along < 0.0f);
+        CHECK(l.first_offset == 150);
+        CHECK(l.first_fire_along >= 90.0f && l.first_fire_along < 92.0f);
+        CHECK(s.skipCount() == 0);
+        l = runLeg(s, 4, 1, 3, 0, 20, 8.0f, now, 0.0f);
+        CHECK(l.first_offset == -150);  // right turn (+46.6 seen on the previous leg) -> roll left
+        CHECK(s.skipCount() == 0);
+        CHECK(s.fireCount() == 2);
+        CHECK(s.eventId() == 2);
+    }
+    // ---- Slot already past on the first sample (along beyond end_m): skipped, reason 2.
+    {
+        DisturbanceScript s;
+        uint32_t now = 1000;
+        runLeg(s, 4, 1, 1, 0, 100, 0.0f, now, 180.0f);
+        runLeg(s, 4, 1, 2, 200, 290, 0.0f, now, 46.6f);
         CHECK(s.skipCount() == 1);
         CHECK(s.lastSkipId() == 1);
-        CHECK(s.lastSkipReason() == 1);
-        l = runLeg(s, 4, 1, 3, 0, 20, 8.0f, now, 0.0f);
-        CHECK(l.first_fire_along < 0.0f);
-        CHECK(s.skipCount() == 2);
-        CHECK(s.lastSkipReason() == 1);
+        CHECK(s.lastSkipReason() == 2);
     }
     // ---- Abort: pulse running, |e| jumps past 45 m -> offset 0 and skip reason 3.
     {

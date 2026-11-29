@@ -77,7 +77,7 @@ struct ActuatorConfig {
 /**
  * Fixed-wing servo/actuator output (legacy Actuator.h, FW-relevant subset
  * only). Copter/flywing/dual-motor-yaw functions and VTOL motor init are not
- * ported — see docs/actuator.md. FBWA/AUTO attitude output now comes from
+ * ported — see docs/kendali/actuator.md. FBWA/AUTO attitude output now comes from
  * AttitudeController (LQR, Phase 4) instead of the legacy FW_CONTROL PID
  * class, which this module no longer depends on.
  */

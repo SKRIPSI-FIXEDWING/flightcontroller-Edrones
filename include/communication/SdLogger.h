@@ -15,7 +15,7 @@ namespace fc {
  * Non-blocking SD card text-log pipe for the Teensy 4.1's built-in microSD
  * slot (BUILTIN_SDCARD), pulled after the flight over MTP (the card shows up
  * in the PC's file manager over the same USB cable, see
- * docs/sd-logger-mtp.md). WHAT is written (CSV columns, #EVENT rows, ARM
+ * docs/komunikasi/sd-logger-mtp.md). WHAT is written (CSV columns, #EVENT rows, ARM
  * snapshots) is decided by fc::FlightLog; this class only gets bytes safely
  * onto the card.
  *

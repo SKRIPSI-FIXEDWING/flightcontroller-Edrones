@@ -467,7 +467,7 @@ void Navigation::navigate(bool is_guided_mode, L1Controller& l1, const AhrsData&
         }
     }
     // NOTE: legacy's auto_takeoff_mode branch here is intentionally not
-    // ported yet — see docs/navigation.md.
+    // ported yet — see docs/navigasi/navigation.md.
 
     mission_.auto_state.distance_next_wp = mission_.current_loc.get_distance(mission_.next_wp_loc);
     mission_.auto_state.bearing_deg = mission_.current_loc.get_bearing_to(mission_.next_wp_loc) / 100.0f;

@@ -34,7 +34,7 @@ constexpr uint16_t kMaxEepromWaypoints = 50;
  * Waypoint EEPROM persistence (legacy WP_EEPROM.h), operating on a
  * MissionState instead of the global `waypoint[]`/`wp_sum` pair. Stateless
  * (static methods) — no Serial logging internally, unlike legacy (see
- * docs/waypoints.md); callers report/log the returned WaypointStorageResult.
+ * docs/navigasi/waypoints.md); callers report/log the returned WaypointStorageResult.
  */
 class Waypoints final {
 public:

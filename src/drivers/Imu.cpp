@@ -19,7 +19,7 @@ constexpr float kQuaternionScale = 1.0f / 16384.0f;
 
 // Accel(0x08-0x0D) + Mag(0x0E-0x13) + Gyro(0x14-0x19) + Euler(0x1A-0x1F) are
 // contiguous in the BNO055 register map, so one burst read replaces what
-// would otherwise be 4 separate I2C transactions -- see docs/imu-bno055.md
+// would otherwise be 4 separate I2C transactions -- see docs/sensor/imu-bno055.md
 // for why extra per-cycle I2C transactions on the 200 Hz IMU task are
 // worth avoiding (this is what added magnetometer without repeating that
 // regression).

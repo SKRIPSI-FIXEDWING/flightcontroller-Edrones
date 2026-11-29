@@ -10,7 +10,7 @@
 namespace fc {
 
 struct L1ControllerConfig {
-    float period_s = 22.0f;      // param NAVL1_PERIOD; ArduPilot default is 20; see docs/l1-controller.md
+    float period_s = 22.0f;      // param NAVL1_PERIOD; ArduPilot default is 20; see docs/navigasi/l1-controller.md
     float damping = 0.707f;  // param NAVL1_DAMPING (nilai tetap proposal)
     float xtrack_integrator_gain = 0.2f;
     float loiter_bank_limit_deg = 45.0f;
@@ -36,7 +36,7 @@ struct L1ControllerConfig {
  * reaching into other modules' singletons).
  *
  * `_L1_period` (period()/setPeriod()) is param NAVL1_PERIOD, set live from the
- * GCS. Apart from the GPS-course velocity vector (docs/l1-controller.md),
+ * GCS. Apart from the GPS-course velocity vector (docs/navigasi/l1-controller.md),
  * everything else here is the unmodified ArduPilot algorithm.
  */
 class L1Controller final {

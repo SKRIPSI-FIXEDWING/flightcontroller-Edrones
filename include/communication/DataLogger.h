@@ -13,7 +13,7 @@ namespace fc {
  * Plain-text CSV logger for bench/ground data capture over USB Serial.
  * In FC_DEBUG_SERIAL_ENABLE builds, the primary `Serial` port is reserved for
  * PuTTY-readable text and MAVLink USB RX/TX is disabled in FC_Config.h --
- * see docs/data-logger-usb.md.
+ * see docs/komunikasi/data-logger-usb.md.
  */
 class DataLogger final {
 public:
@@ -28,7 +28,7 @@ public:
      * calibration status, barometer altitude, and the complementary-filter
      * comparison estimate -- everything needed to diagnose axis-convention/
      * interference/calibration issues from a captured log without needing
-     * the SD card. See docs/imu-bno055.md.
+     * the SD card. See docs/sensor/imu-bno055.md.
      *
      * `calibration` is a separate parameter (not part of ImuData) because
      * Imu::updateCalibration() is polled at a much slower rate (1 Hz, see

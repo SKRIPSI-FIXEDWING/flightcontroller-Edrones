@@ -23,7 +23,7 @@ struct ImuVector3f {
  * Polled separately via updateQuaternion(), not part of ImuData: kept for
  * logging/future AHRS use, and reading it costs an extra blocking I2C
  * transaction, so it must not add latency to the 200 Hz update() path that
- * roll_deg/pitch_deg/yaw_deg depend on. See docs/imu-bno055.md.
+ * roll_deg/pitch_deg/yaw_deg depend on. See docs/sensor/imu-bno055.md.
  */
 struct ImuQuaternion {
     float w = 1.0f;
@@ -45,7 +45,7 @@ struct ImuData {
     // accel+gyro+mag same as linear_acceleration_mss, just the complementary
     // half: acceleration_mss ~= linear_acceleration_mss + gravity_mss).
     // Logged mainly as a diagnostic cross-check on the on-chip fusion's own
-    // internal consistency -- see tools/flight_analysis IMU log analysis.
+    // internal consistency -- see ../SKRIPSI/05_ANALISIS/hasil/sensor/IMU log analysis.
     ImuVector3f gravity_mss{};
     ImuVector3f angular_rate_dps{};
 
@@ -54,7 +54,7 @@ struct ImuData {
     // fusion-output remap, unlike roll_deg/pitch_deg below (which come from
     // the Euler registers, already bench-corrected via invert_pitch). Not
     // used by AHRS/control; added for fc::AttitudeMahonyFilter's MARG input.
-    // See docs/attitude-mahony-filter.md.
+    // See docs/estimasi/attitude-mahony-filter.md.
     ImuVector3f magnetic_field_ut{};
 
     float roll_deg = 0.0f;
@@ -86,7 +86,7 @@ struct ImuCalibration {
  * BNO055's raw accel/mag/gyro offset registers (Bosch datasheet 0x55-0x66).
  * The chip has no non-volatile storage of its own: every power cycle it
  * re-runs calibration from scratch, converging differently depending on
- * incidental motion right after boot -- see docs/imu-bno055.md for why this
+ * incidental motion right after boot -- see docs/sensor/imu-bno055.md for why this
  * caused inconsistent attitude offsets between test runs. Read via
  * Imu::readCalibrationOffsets() once isFullyCalibrated() is true, persist
  * with storage/ImuCalibrationStorage.h, and restore with
@@ -132,7 +132,7 @@ struct ImuConfig {
     // Bench-verified 2026-08-11 via MAVLink Inspector on this specific
     // airframe/mount: with the legacy default (true), pitch rate read
     // backwards (nose-up produced a negative rate). false is the confirmed-
-    // correct value for this hardware -- see docs/imu-bno055.md.
+    // correct value for this hardware -- see docs/sensor/imu-bno055.md.
     bool invert_gyro_y = false;
 
     // Same bench session: pitch_deg (from the BNO055 Euler register, see

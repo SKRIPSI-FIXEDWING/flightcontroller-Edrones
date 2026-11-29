@@ -8,8 +8,8 @@ namespace fc {
  * Fuzzy Sugeno orde-0 yang menyetel periode L1 dari |e| dan d|e|/dt.
  *
  * Desain (himpunan, rule base, E_MAX, DE_MAX) berasal dari data uji L1
- * konvensional 30/10/2026; lihat docs/fuzzy-sugeno-l1.md dan
- * tools/flight_analysis/fuzzy_sugeno_2026-10-30/DESAIN_FUZZY_SUGENO.md.
+ * konvensional 30/10/2026; lihat docs/navigasi/fuzzy-sugeno-l1.md dan
+ * ../SKRIPSI/02_DESAIN_FUZZY/fuzzy_sugeno_2026-10-30/DESAIN_FUZZY_SUGENO.md.
  *
  * Empat langkah, sama dengan dokumen desain:
  *   0. normalisasi    e_fn  = min(1, |e| / E_MAX)
@@ -40,6 +40,19 @@ struct FuzzyL1Output {
 FuzzyL1Output fuzzySugenoL1(float abs_e_m, float de_mps);
 
 /**
+ * Fuzzy Mamdani dengan masukan, himpunan masukan, dan rule base yang SAMA
+ * dengan Sugeno di atas (Tabel 3.6). Bedanya hanya konsekuen dan defuzzifikasi:
+ *   - konsekuen = himpunan fuzzy segitiga pada sumbu z: Agresif (-2,-1,0),
+ *     Sedang (-1,0,1), Halus (0,1,2); puncaknya = konstanta c Sugeno.
+ *   - implikasi min (potong), agregasi max per himpunan keluaran,
+ *   - defuzzifikasi centroid (diskret, 81 titik di z = -2..2), z dibatasi -1..1.
+ *   periode = P0 + S * z (sama dengan Sugeno, 11..19 s).
+ * Pada titik pusat himpunan hasilnya sama dengan Sugeno (19/15/11 s); beda di
+ * daerah peralihan. Field `alpha`/`mu_*` berarti sama seperti Sugeno.
+ */
+FuzzyL1Output fuzzyMamdaniL1(float abs_e_m, float de_mps);
+
+/**
  * Saklar dan penyimpan hasil terakhir untuk mode AUTO.
  *
  * Dipanggil sekali per siklus AUTO, SESUDAH Navigation::navigate() (jadi e dan
@@ -48,7 +61,8 @@ FuzzyL1Output fuzzySugenoL1(float abs_e_m, float de_mps);
  *
  *  - Param FUZZY_ENABLE = 0, atau `allowed` = false: kembalikan periode tetap
  *    (param NAVL1_PERIOD) = L1 konvensional.
- *  - FUZZY_ENABLE = 1: kembalikan periode hasil fuzzy (11..19 s).
+ *  - FUZZY_ENABLE = 1: kembalikan periode hasil fuzzy Sugeno (11..19 s).
+ *  - FUZZY_ENABLE = 2: kembalikan periode hasil fuzzy Mamdani (11..19 s).
  *
  * Kedua param dibaca langsung tiap panggilan (referensi ke tabel param), jadi
  * perubahan dari Mission Planner berlaku saat itu juga.
@@ -69,6 +83,9 @@ public:
     /** true bila siklus terakhir memakai periode hasil fuzzy. */
     bool active() const { return active_; }
 
+    /** Metode siklus terakhir: 0 = L1 tetap (fuzzy tidak aktif), 1 = Sugeno, 2 = Mamdani. */
+    int method() const { return method_; }
+
     /** Hasil fuzzy terakhir (nol semua bila tidak aktif). */
     const FuzzyL1Output& last() const { return last_; }
 
@@ -76,6 +93,7 @@ private:
     const float& enable_param_;        // param FUZZY_ENABLE
     const float& fixed_period_param_;  // param NAVL1_PERIOD
     bool active_ = false;
+    int method_ = 0;
     FuzzyL1Output last_{};
 };
 

@@ -18,7 +18,8 @@ namespace fc {
  *    disturbance in AUTO. 1 = one pulse per CH7 LOW->HIGH flip, 2 = scripted
  *    sequence (no CH7). Default 0 (off) so it can never fire by accident.
  *  - fuzzy_enable: 1 = fc::FuzzySugenoL1 sets the L1 period in AUTO ("L1 +
- *    fuzzy"); 0 = fixed NAVL1_PERIOD ("L1 konvensional"). Default 0.
+ *    fuzzy Sugeno"); 2 = same inputs/rules with Mamdani inference; 0 = fixed
+ *    NAVL1_PERIOD ("L1 konvensional"). Default 0.
  *  - disturbance_us / disturbance_ms: size (signed, + = roll right) and
  *    length of each pulse (disturbance_us is unused in the scripted mode).
  *  - disturbance_flight: flight number 1..5 that selects the scripted event
@@ -57,7 +58,7 @@ enum class ParamLoadResult : uint8_t {
  * CP_ZVEL_P) and the MODEL_UAV vehicle-type switch are dropped, since there
  * is only one vehicle type now and nothing to switch. The legacy FW_ROLL/
  * PITCH/YAW/THR_P/I/D PID gains are also dropped (superseded by the LQR's
- * offline-computed, fixed K; see docs/attitude-lqr.md).
+ * offline-computed, fixed K; see docs/kendali/attitude-lqr.md).
  *
  * K WAS intentionally not exposed here ("K is fixed, computed offline"),
  * until 2026-08-22: ground-test jitter diagnosis needed faster gain

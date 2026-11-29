@@ -33,7 +33,7 @@ float AttitudeController::computeCoordinatedTurnRateDps(float roll_deg, float ai
 
 // LANGKAH 1 dalam update(): hitung faktor skala output berdasarkan rasio
 // airspeed trim vs airspeed terukur, dikuadratkan lalu di-clamp ke
-// [scaler_min, scaler_max]. Alasan (lihat docs/attitude-lqr.md): gain K LQR
+// [scaler_min, scaler_max]. Alasan (lihat docs/kendali/attitude-lqr.md): gain K LQR
 // dihitung offline untuk SATU titik trim airspeed saja (18 m/s); di
 // kecepatan lain, efektivitas permukaan kendali berubah (~V^2), jadi
 // output-nya di-scale sebagai kompensasi murah tanpa perlu gain-scheduling

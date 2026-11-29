@@ -395,7 +395,7 @@ void Tecs::updatePitch(const ImuData& imu)
     }
     if (isnan(pitch_dem_) || isinf(pitch_dem_)) {
         // Fixed unit bug: legacy assigned `imu.pitch` (degrees) into a
-        // radians field here. See docs/tecs.md.
+        // radians field here. See docs/kendali/tecs.md.
         pitch_dem_ = imu.pitch_rad;
         integ_sebdot_ = 0.0f;
         integ_ke_ = 0.0f;
@@ -446,7 +446,7 @@ void Tecs::updatePitchThrottle(int32_t hgt_dem_cm, float eas_dem_mps, int16_t th
     update_pitch_throttle_last_usec_ = now;
 
     // Self-healing guards, preserved verbatim from legacy (with the pitch
-    // fallback unit fixed — see docs/tecs.md).
+    // fallback unit fixed — see docs/kendali/tecs.md).
     if (isnan(tas_state_) || isinf(tas_state_)) {
         tas_state_ = eas_dem_mps > 3.0f ? eas_dem_mps : config_.cruise_airspeed_mps;
         integ_dtas_state_ = 0.0f;

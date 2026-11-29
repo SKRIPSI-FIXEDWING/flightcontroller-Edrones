@@ -89,7 +89,7 @@ void ModeAuto::_update()
 
     // Fuzzy Sugeno menetapkan periode L1 untuk siklus BERIKUTNYA dari |e| dan
     // d|e|/dt yang baru dihitung L1. Param FUZZY_ENABLE = 0 atau misi selesai:
-    // periode tetap NAVL1_PERIOD. Lihat docs/fuzzy-sugeno-l1.md.
+    // periode tetap NAVL1_PERIOD. Lihat docs/navigasi/fuzzy-sugeno-l1.md.
     const bool fuzzy_allowed = !ctx_.navigation.state().mission_complete;
     ctx_.l1.setPeriod(ctx_.fuzzy.update(fuzzy_allowed, ctx_.l1.crosstrackError(),
                                         ctx_.l1.crosstrackVelocityMps()));

@@ -45,7 +45,7 @@ struct AltitudeComplementaryData {
     /** The accel_up_mss input update() was called with -- diagnostic only,
      * so a stuck bias/sign bug upstream (AhrsData::acceleration_body_frame_mss)
      * is directly visible in logged data instead of only inferable from its
-     * effect on altitude_m. See docs/altitude-complementary-filter.md. */
+     * effect on altitude_m. See docs/estimasi/altitude-complementary-filter.md. */
     float last_accel_up_mss = 0.0f;
 
     uint32_t timestamp_us = 0;
@@ -58,7 +58,7 @@ struct AltitudeComplementaryConfig {
     // structure in Sabatini & Genovese (2014), "A Sensor Fusion Method for
     // Tracking Vertical Velocity and Height Based on Inertial and Barometric
     // Altimeter Measurements", Sensors 14(8):13324-13347 -- see
-    // docs/altitude-complementary-filter.md for the full derivation, the
+    // docs/estimasi/altitude-complementary-filter.md for the full derivation, the
     // gain-tuning rule (tau = sigma_v/sigma_w), and how this compares to
     // fc::Barometer's onboard Kalman filter (kept as Option 1, unchanged).
     //
@@ -78,7 +78,7 @@ struct AltitudeComplementaryConfig {
  * logged alongside the Kalman estimate (see fc::DataLogger) purely for bench/
  * flight comparison. Promoting it to the active altitude source for flight
  * control is a separate, larger change once comparison data justifies it;
- * see docs/altitude-complementary-filter.md.
+ * see docs/estimasi/altitude-complementary-filter.md.
  */
 class AltitudeComplementaryFilter final {
 public:

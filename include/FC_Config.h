@@ -7,8 +7,8 @@
 // definitions inside src/main.cpp's anonymous namespace (task periods,
 // serial baud rates, and the boot/status diagnostics output selector) --
 // one place to retune them instead of hunting through main.cpp. See
-// docs/main-integration.md for the task-layout rationale and
-// docs/sd-logger-mtp.md for the status-output selector's rationale.
+// docs/sistem/main-integration.md for the task-layout rationale and
+// docs/komunikasi/sd-logger-mtp.md for the status-output selector's rationale.
 // ============================================================
 
 #include <stdint.h>
@@ -31,7 +31,7 @@
 //    diagnostics instead go out as MAVLink STATUSTEXT (GCS Messages tab)
 //    -- see fc::reportStatus() in main.cpp.
 //
-// Flip this one line and reflash to switch. See docs/sd-logger-mtp.md.
+// Flip this one line and reflash to switch. See docs/komunikasi/sd-logger-mtp.md.
 #ifndef FC_DEBUG_SERIAL_ENABLE
 #define FC_DEBUG_SERIAL_ENABLE 0
 #endif
@@ -53,7 +53,7 @@
 //   log rows (counted, reported via reportStatus()), never stall IMU/
 //   control/RC/MAVLink. No card at boot is fine too: the writer keeps
 //   retrying every kSdRetryIntervalMs, so inserting a card later works.
-//   See docs/sd-logger-mtp.md.
+//   See docs/komunikasi/sd-logger-mtp.md.
 // FC_SD_MTP_ENABLE 1: SD card browsable in the PC's file manager over the
 //   same USB cable (MTP). Shares the card with the writer through one mutex
 //   (SdFat is not thread-safe), and is paused while ARMED so a connected PC
@@ -70,7 +70,7 @@
 // kompilasi). Ubah tiap kali ada perubahan firmware yang memengaruhi data
 // penerbangan, supaya file log bisa dikaitkan ke versinya.
 #ifndef FC_BUILD_TAG
-#define FC_BUILD_TAG "EXP_V4_FUZZY_20261113"
+#define FC_BUILD_TAG "EXP_V8_LOG_METODE_FUZZY_20261128"
 #endif
 
 #if FC_SD_MTP_ENABLE && !FC_SD_LOG_ENABLE
@@ -80,7 +80,7 @@
 // ---------------- GNSS backend selection ----------------
 // 1: CubePilot Here4 over DroneCAN on CAN3 (Teensy 4.1 pins 30=CRX3,
 //    31=CTX3, through an external 3.3 V CAN transceiver) -- see
-//    docs/gnss-here4-dronecan.md. The FC also acts as the DroneCAN dynamic
+//    docs/sensor/gnss-here4-dronecan.md. The FC also acts as the DroneCAN dynamic
 //    node ID allocator, which Here4 needs before it publishes anything.
 // 0: Radiolink SE100 NMEA GPS -- fc::GnssNmea. Needs a free UART: its old
 //    pins 0/1 (Serial1) now carry the RPi, so main.cpp refuses to build this.
@@ -94,7 +94,7 @@
 //    Channels are unpacked into the same 172..1811 count scale SBUS uses, so
 //    everything downstream of fc::Radio (scaling, arm, mode switch) is
 //    unchanged. Also exposes link quality/RSSI/SNR from CRSF LINK_STATISTICS.
-//    See docs/radio-elrs-crsf.md.
+//    See docs/komunikasi/radio.md (bagian ELRS/CRSF).
 // 0: SBUS receiver on Serial8 (legacy, fixed 100000 baud inverted).
 #ifndef FC_RC_PROTOCOL_CRSF
 #define FC_RC_PROTOCOL_CRSF 1
@@ -106,7 +106,7 @@
 //    barometer-only Kalman altitude for ALL consumers (TECS, Navigation,
 //    MAVLink, logs) via Barometer::applyFusedEstimate(). Needed because
 //    MS5607 readings shift 10-25 m with light/airflow (see
-//    docs/altitude-fusion.md). The barometer-only value stays available as
+//    docs/estimasi/altitude-fusion.md). The barometer-only value stays available as
 //    BarometerData::baro_only_altitude_m. Without a GPS 3D fix it degrades
 //    to about the same as the plain baro.
 // 0: barometer-only Kalman altitude, as before.
@@ -118,7 +118,7 @@
 // Two attitude sources exist: BNO055's on-chip NDOF fusion (Option 1,
 // always computed -- Imu.cpp reads its Euler registers regardless of these
 // flags) and fc::AttitudeMahonyFilter (Option 2, gyro+accel+mag processed
-// by this firmware -- see docs/attitude-mahony-filter.md). Two separate
+// by this firmware -- see docs/estimasi/attitude-mahony-filter.md). Two separate
 // flags because "build it in" and "fly on it" are different levels of
 // commitment:
 //
@@ -138,7 +138,7 @@
 // three ctx_.attitude.update() call sites in FixedWingModes.cpp) instead
 // of BNO055's. Requires FC_ATTITUDE_ESTIMATOR_MAHONY_ENABLE=1 (enforced by
 // the #error below). DEFAULT OFF, and stay off until the bench verification
-// procedure in docs/attitude-mahony-filter.md has actually been done --
+// procedure in docs/estimasi/attitude-mahony-filter.md has actually been done --
 // Mahony's raw gyro/accel/mag axis convention is unverified as of
 // 2026-08-20, so flipping this before that flies the aircraft on data with
 // the same class of axis-convention bug already found (and fixed) twice
@@ -155,13 +155,13 @@
 
 // ---------------- AUTO mode evaluation switches (2026-10-14) ----------------
 // Fitur khusus Edrones yang TIDAK ada di Khageswara. Default 0 = perilaku
-// disamakan dengan Khageswara. Dokumentasi: docs/auto-mode-khageswara-port.md.
+// disamakan dengan Khageswara. Dokumentasi (arsip evaluasi): ../SKRIPSI/03_REVISI_SIDANG/arsip/auto-mode-khageswara-port.md.
 
 // Tanda arah NAVIGASI roll di AUTO (bukan kendali attitude): hasil L1 dikalikan
 // nilai ini sebelum jadi perintah bank. -1 = membalik arah navigasi (setara
 // `roll_cmd = -nav_roll` Khageswara), +1 = apa adanya. Ubah hanya bila
 // nav_roll terbukti berlawanan dengan arah waypoint (lihat
-// docs/attitude-khageswara.md, "uji arah navigasi").
+// docs/kendali/attitude-khageswara.md, "uji arah navigasi").
 // 2026-10-15: +1. Dengan polaritas aileron diferensial yang sudah benar
 // (Actuator: PWM kiri = kanan) dan umpan balik roll FBWA yang sudah benar,
 // -1 membuat AUTO berbelok ke arah yang berlawanan dengan waypoint.
@@ -216,7 +216,7 @@
 // pitch_trim_deg which only patch the values after they leave the chip.
 // Default is DEFAULT_AXIS with no sign inversion -- i.e. unchanged factory
 // P1 orientation, matching this firmware's behavior before this flag
-// existed. See docs/imu-bno055.md for the axis-convention bugs found this
+// existed. See docs/sensor/imu-bno055.md for the axis-convention bugs found this
 // session and why remapping at the chip is the more correct fix than
 // patching afterward.
 //
@@ -254,7 +254,7 @@
 // length/quality, pull-up resistors, EMI pickup on SDA/SCL) rather than a
 // real external magnetic source, since real motion past a magnet produces
 // smooth changes, not sample-to-sample sign flips. See
-// docs/imu-bno055.md's 2026-08-22 log analysis entries.
+// docs/sensor/imu-bno055.md's 2026-08-22 log analysis entries.
 #ifndef FC_BNO055_I2C_CLOCK_HZ
 #define FC_BNO055_I2C_CLOCK_HZ 100000
 #endif
@@ -268,7 +268,7 @@ namespace fc {
 // perpindahan switch rendah -> tinggi menyuntik SATU pulsa dengan besar
 // DIST_US dan durasi DIST_MS (param), jadi setiap run menerima gangguan yang
 // identik, tidak bergantung pada tangan pilot. Wajib dinyalakan eksplisit
-// dengan param DIST_ENABLE = 1 (default 0). Lihat docs/disturbance-injection.md.
+// dengan param DIST_ENABLE = 1 (default 0). Lihat docs/eksperimen/disturbance-injection.md.
 //
 // CH7 dianggap RENDAH di bawah kDistSwitchLowUs dan TINGGI di atas
 // kDistSwitchHighUs. Kanal yang tidak dipasang ke switch mengambang di sekitar
@@ -351,7 +351,7 @@ constexpr uint32_t kMtpPeriodMs = 10;
 // USB PuTTY/serial-terminal CSV logging (FC_DEBUG_SERIAL_ENABLE=1 only, see
 // above) -- 10 Hz keeps the text stream readable without flooding it or
 // competing with the 200 Hz IMU/control tasks for CPU. See
-// docs/data-logger-usb.md.
+// docs/komunikasi/data-logger-usb.md.
 constexpr uint32_t kUsbLogPeriodMs = 100;
 
 constexpr float kDegToRad = 3.14159265358979323846f / 180.0f;

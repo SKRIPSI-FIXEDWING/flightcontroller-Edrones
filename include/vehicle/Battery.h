@@ -43,7 +43,7 @@ struct BatteryConfig {
  * Battery voltage monitor for the 4S LiPo (16.8 V full) on Teensy 4.1 pin 26
  * (A12), ported from the standalone voltage_sensor_teensy41.ino sketch:
  * 32-sample ADC average + EMA filter, percent from a resting-voltage LiPo
- * curve. See docs/battery.md.
+ * curve. See docs/sensor/battery.md.
  *
  * Note: with a 5:1 divider the ADC saturates at 3.3 V x 5 = 16.5 V, so a
  * freshly charged pack (16.8 V) reads clipped until it sags below 16.5 V;

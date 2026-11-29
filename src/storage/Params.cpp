@@ -14,7 +14,7 @@ constexpr uint16_t kEepromMagic = 0xFC01;  // New schema (FW-only) -- distinct f
 // corrupted these params and vice versa. 1000 leaves a clear 192-byte gap
 // past Waypoints' end; kAddrData+kMaxParams*4 = 1140 leaves plenty of
 // margin before storage/ImuCalibrationStorage.h's block at 2000. See
-// docs/params.md and docs/imu-bno055.md for the full EEPROM map.
+// docs/sistem/params.md and docs/sensor/imu-bno055.md for the full EEPROM map.
 constexpr uint16_t kAddrMagic = 1000;
 constexpr uint16_t kAddrCount = 1002;
 constexpr uint16_t kAddrData = 1004;
@@ -129,7 +129,7 @@ void Params::initFixedWing(L1ControllerConfig& l1, TecsConfig& tecs,
 
     // Airspeed envelope (shared by TECS and, at vehicle-init time, copied
     // into Navigation/AttitudeController's own airspeed fields  --  see
-    // docs/params.md for why this is the single authoritative source).
+    // docs/sistem/params.md for why this is the single authoritative source).
     add("AIRSPEED_CRUISE", &tecs.cruise_airspeed_mps, 18.0f, 5.0f, 35.0f);
     add("MIN_AIRSPEED", &tecs.min_airspeed_mps, 14.0f, 5.0f, 30.0f);
     add("MAX_AIRSPEED", &tecs.max_airspeed_mps, 22.0f, 10.0f, 45.0f);
@@ -149,14 +149,14 @@ void Params::initFixedWing(L1ControllerConfig& l1, TecsConfig& tecs,
     // scaler to 1.8x and made bench behavior look far twitchier than actual
     // cruise-flight behavior -- see AttitudeControllerConfig::
     // speed_scaler_enabled's doc comment. MUST be set back to 1 before
-    // flight -- the controller's gains were validated (tools/
-    // lqr_gain_design.py) WITH this scaler compensating the 14-22 m/s
+    // flight -- the controller's gains were validated (../SKRIPSI/
+    // 06_DESAIN_KENDALI/lqr_gain_design.py) WITH this scaler compensating the 14-22 m/s
     // envelope active.
     add("SPD_SCALE_EN", &attitude.speed_scaler_enabled, 0.0f, 0.0f, 1.0f);
 
     // Polaritas aileron FBWA/AUTO Khageswara: +1 = apa adanya, -1 = polaritas
     // legacy (PWM = center - u). Berlaku setelah reboot. Lihat
-    // docs/attitude-khageswara.md. CATATAN: param ini dulu disisipkan di
+    // docs/kendali/attitude-khageswara.md. CATATAN: param ini dulu disisipkan di
     // tengah tabel, sehingga EEPROM lama tergeser satu slot (log 2026-10-15:
     // ROLL_KP berisi nilai default ROLL_KRATE, dst.). Param baru selalu
     // ditambahkan di AKHIR tabel.
@@ -210,7 +210,7 @@ void Params::initFixedWing(L1ControllerConfig& l1, TecsConfig& tecs,
     // Saklar eksperimen skripsi (2026-10-25), berlaku LIVE (dibaca langsung
     // oleh DisturbanceInjector).
     //  DIST_ENABLE : 1 = injeksi gangguan roll di AUTO diizinkan (lihat
-    //                docs/disturbance-injection.md). Default 0.
+    //                docs/eksperimen/disturbance-injection.md). Default 0.
     add("DIST_ENABLE", &experiment.disturbance_enable, 0.0f, 0.0f, 2.0f);
 
     // Antisipasi belokan (2026-10-26), berlaku LIVE. Tetap di AKHIR tabel.
@@ -218,16 +218,17 @@ void Params::initFixedWing(L1ControllerConfig& l1, TecsConfig& tecs,
     //               tetap lewat <= WP_RADIUS dari WP; 2 = fillet penuh
     //               R tan(|dpsi|/2) (R dari groundspeed & ROLL_LIMIT_DEG).
     //  WP_TURN_MAX: batas atas jarak antisipasi (m).
-    // Lihat docs/navigation.md "Antisipasi belokan".
+    // Lihat docs/navigasi/navigation.md "Antisipasi belokan".
     add("WP_TURN_ANT", &nav.turn_anticipation_enable, 0.0f, 0.0f, 2.0f);
     add("WP_TURN_MAX", &nav.turn_anticipation_max_m, 80.0f, 0.0f, 200.0f);
 
     // Fuzzy Sugeno periode L1 (2026-11-13), berlaku LIVE (dibaca langsung oleh
     // FuzzySugenoL1 tiap siklus AUTO). Tetap di AKHIR tabel.
     //  FUZZY_ENABLE: 0 = L1 konvensional (periode tetap NAVL1_PERIOD),
-    //                1 = L1 + fuzzy (periode 11..19 s dari |e| dan d|e|/dt).
-    // Lihat docs/fuzzy-sugeno-l1.md.
-    add("FUZZY_ENABLE", &experiment.fuzzy_enable, 0.0f, 0.0f, 1.0f);
+    //                1 = L1 + fuzzy Sugeno (periode 11..19 s dari |e| dan d|e|/dt),
+    //                2 = L1 + fuzzy Mamdani (masukan dan rule base sama).
+    // Lihat docs/navigasi/fuzzy-sugeno-l1.md.
+    add("FUZZY_ENABLE", &experiment.fuzzy_enable, 0.0f, 0.0f, 2.0f);
 
     // Pulsa gangguan CH7 (2026-11-14), berlaku LIVE (dibaca langsung oleh
     // DisturbanceInjector, nilai dikunci saat pulsa mulai). Tetap di AKHIR

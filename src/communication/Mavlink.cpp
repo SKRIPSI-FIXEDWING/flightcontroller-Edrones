@@ -389,7 +389,7 @@ void Mavlink::handleCommandLong(VehicleContext& ctx, const mavlink_message_t& ms
             // "Calibrate Level" button sends param5=2. Only that one is
             // implemented so far: it needs just one MAVLink round trip and
             // maps directly onto Imu's existing roll_trim_deg/pitch_trim_deg
-            // (see docs/imu-bno055.md). "Calibrate Accel" (param5=1, needs a
+            // (see docs/sensor/imu-bno055.md). "Calibrate Accel" (param5=1, needs a
             // MAV_CMD_ACCELCAL_VEHICLE_POS handshake walking 6 positions) and
             // "Simple Accel Cal" (param5=4, writes BNO055's own accel offset
             // registers) are not implemented yet.
@@ -424,7 +424,7 @@ void Mavlink::handleCommandLong(VehicleContext& ctx, const mavlink_message_t& ms
 
             if (cmd.param5 == 1.0f) {
                 // TEMPORARY repurposing of the "Calibrate Accel" button,
-                // pending the real 6-position flow (see docs/imu-bno055.md).
+                // pending the real 6-position flow (see docs/sensor/imu-bno055.md).
                 // A bad accel/mag/gyro offset snapshot in
                 // storage/ImuCalibrationStorage.h -- captured once, then
                 // force-written into the chip on every boot -- can corrupt
@@ -434,7 +434,7 @@ void Mavlink::handleCommandLong(VehicleContext& ctx, const mavlink_message_t& ms
                 // quaternion math. This clears the saved snapshot AND
                 // zeroes the chip's live offset registers immediately, so
                 // the next re-calibration starts clean. See
-                // docs/imu-bno055.md's entry for this incident.
+                // docs/sensor/imu-bno055.md's entry for this incident.
                 if (ctx.radio.armed()) {
                     result = MAV_RESULT_DENIED;
                     sendStatusText(MAV_SEVERITY_WARNING, "IMU CAL CLEAR: disarm first");
@@ -475,13 +475,12 @@ void Mavlink::handleCommandLong(VehicleContext& ctx, const mavlink_message_t& ms
                 break;
             }
 
-            if (ctx.baro.recalibrateGroundPressure()) {
-                result = MAV_RESULT_ACCEPTED;
-                sendStatusText(MAV_SEVERITY_INFO, "BARO CAL: ground pressure re-zeroed");
-            } else {
-                result = MAV_RESULT_FAILED;
-                sendStatusText(MAV_SEVERITY_ERROR, "BARO CAL: sensor read failed");
-            }
+            // Runs in the BARO task (sole owner of Wire1), not here: it takes
+            // ~6 s and used to freeze this task and race the BARO task. The
+            // result is reported from taskBaro (main.cpp).
+            ctx.baro.requestGroundRecalibration();
+            result = MAV_RESULT_ACCEPTED;
+            sendStatusText(MAV_SEVERITY_INFO, "BARO CAL: started, keep still ~7 s");
             break;
         }
 

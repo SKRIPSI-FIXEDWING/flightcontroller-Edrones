@@ -43,7 +43,7 @@ struct MavlinkConfig {
  * Deliberately NOT ported: the ELRS-over-MAVLink RC-override path
  * (RC_CHANNELS_OVERRIDE/RC_CHANNELS/RC_CHANNELS_RAW -> applyRcToGlobals()).
  * That was the second, unarbitrated RC source flagged during planning as a
- * race condition with SBUS; per your decision (see docs/radio.md), this
+ * race condition with SBUS; per your decision (see docs/komunikasi/radio.md), this
  * refactor is SBUS-only.
  *
  * Also deliberately restricted: MAV_CMD_COMPONENT_ARM_DISARM is ACKed with
@@ -54,7 +54,7 @@ struct MavlinkConfig {
  * `arming` global RC did with no arbitration; adding a second write path to
  * a safety-critical flag without being asked for it is exactly the kind of
  * risk this refactor has been steering away from elsewhere (see
- * docs/mavlink.md).
+ * docs/komunikasi/mavlink.md).
  *
  * Fake test-stub battery telemetry (legacy sent an oscillating sine-wave
  * voltage, never wired to the real ADC sensor) is replaced with the real
@@ -75,7 +75,7 @@ public:
     /** Sends a MAVLink STATUSTEXT (visible in the GCS Messages tab) on every
      * enabled port. Exposed publicly so main.cpp's kStatusOutput selector
      * can route boot/status diagnostics through it as an alternative to
-     * plain-text Serial output -- see docs/sd-logger-mtp.md. */
+     * plain-text Serial output -- see docs/komunikasi/sd-logger-mtp.md. */
     void sendStatusText(uint8_t severity, const char* text);
 
     /**
@@ -84,7 +84,7 @@ public:
      * automatically in its Status tab, no custom message definition needed.
      * Purely a comparison aid against the ATTITUDE message's roll/pitch/yaw
      * (Option 1, BNO055 on-chip fusion); NOT a control input. See
-     * docs/attitude-mahony-filter.md. Call from a slow task -- this has no
+     * docs/estimasi/attitude-mahony-filter.md. Call from a slow task -- this has no
      * internal rate limiting of its own.
      */
     void sendMahonyAttitude(float roll_deg, float pitch_deg, float yaw_deg);

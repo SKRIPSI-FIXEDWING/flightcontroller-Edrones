@@ -97,11 +97,33 @@ bool Barometer::recalibrateGroundPressure()
     return true;
 }
 
+void Barometer::requestGroundRecalibration()
+{
+    recal_requested_ = true;
+}
+
+bool Barometer::takeGroundRecalibrationResult(bool& ok)
+{
+    if (!recal_done_) {
+        return false;
+    }
+    ok = recal_ok_;
+    recal_done_ = false;
+    return true;
+}
+
 bool Barometer::update()
 {
     if (!initialized_) {
         setError(BarometerError::NotInitialized);
         return false;
+    }
+
+    if (recal_requested_) {
+        recal_requested_ = false;
+        recal_ok_ = recalibrateGroundPressure();
+        recal_done_ = true;
+        return recal_ok_;
     }
 
     uint32_t pressure_counts = 0;
@@ -183,7 +205,13 @@ bool Barometer::determineGroundPressure()
         delay(config_.ground_pressure_sample_delay_ms);
     }
 
-    ground_pressure_pa_ = sum_pressure_pa / config_.ground_pressure_average_samples;
+    // Only commit a plausible reference (300-1100 hPa). A bad value here
+    // makes every later altitude NaN/Inf, which update() clamps to 0 forever.
+    const double ground_pa = sum_pressure_pa / config_.ground_pressure_average_samples;
+    if (!(ground_pa > 30000.0 && ground_pa < 110000.0)) {
+        return false;
+    }
+    ground_pressure_pa_ = ground_pa;
     return true;
 }
 
@@ -340,7 +368,9 @@ bool Barometer::readAdcResult(uint32_t& out)
     const uint8_t byte1 = static_cast<uint8_t>(wire_.read());
     const uint8_t byte0 = static_cast<uint8_t>(wire_.read());
     out = (static_cast<uint32_t>(byte2) << 16) | (static_cast<uint32_t>(byte1) << 8) | byte0;
-    return true;
+    // MS5611 returns 0 when the conversion was not started/finished; never
+    // let that reach compensate().
+    return out != 0U;
 }
 
 BarometerData Barometer::data() const
